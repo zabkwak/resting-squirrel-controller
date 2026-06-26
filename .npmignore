@@ -4,3 +4,5 @@
 /__tests__
 /tsconfig.json
 /package-lock.json
+/.prettierrc
+/.mocharc.json
