@@ -3,6 +3,9 @@
 /.gitignore
 /__tests__
 /tsconfig.json
+/tslint.json
 /package-lock.json
 /.prettierrc
-/.mocharc.json
+/.mocharc.js
+/.vscode
+/docs
