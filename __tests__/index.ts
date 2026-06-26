@@ -1,29 +1,14 @@
 import { expect } from 'chai';
-import * as path from 'path';
-import rs, { Error } from 'resting-squirrel';
-import RSConnector from 'resting-squirrel-connector';
 import fetch from 'node-fetch';
-
-import Controller from '../src';
+import { Error } from 'resting-squirrel';
+import RSConnector from 'resting-squirrel-connector';
+import { app } from './lifecycle';
 
 RSConnector.cacheTTL = 0;
 
-const app = rs({ log: false, responseStrictValidation: true });
-
 const api = RSConnector({ url: 'http://localhost:8080' });
 
-describe('Server process start', () => {
-
-	it('registers the controllers', async () => {
-		await Controller.registerDirectory(app, path.resolve(__dirname, './data/controllers'));
-	});
-
-	it('starts the server', (done) => app.start(done));
-});
-
-
 describe('DTO v1', () => {
-
 	it('calls the get endpoint', async () => {
 		const { data, statusCode } = await api.v(0).get('/test', { id: 1 }, { 'x-token': 'TOKEN' });
 		expect(statusCode).to.be.equal(200);
@@ -122,11 +107,9 @@ describe('DTO v1', () => {
 			expect(error.meta).to.be.an('object');
 		}
 	});
-
 });
 
 describe('DTO v2', () => {
-
 	it('calls the get endpoint', async () => {
 		const { data, statusCode } = await api.v(2).get('/dto', { id: 1 }, { 'x-token': 'TOKEN' });
 		expect(statusCode).to.be.equal(200);
@@ -228,7 +211,6 @@ describe('DTO v2', () => {
 });
 
 describe('Special calls', () => {
-
 	it('calls the endpoint without version', async () => {
 		const r = await api.get('/no-version');
 		expect(r.statusCode).to.be.equal(204);
@@ -247,7 +229,6 @@ describe('Special calls', () => {
 });
 
 describe('HEAD method', () => {
-
 	it('calls the head endpoint', async () => {
 		const { headers } = await fetch('http://localhost:8080/0/head', { method: 'HEAD' });
 		expect(headers.get('x-test')).to.be.equal('test');
@@ -255,7 +236,6 @@ describe('HEAD method', () => {
 });
 
 describe('Redirect', () => {
-
 	it('calls the redirect endpoint', async () => {
 		const r = await fetch('http://localhost:8080/0/redirect');
 		expect(r.status).to.be.equal(200);
@@ -264,6 +244,15 @@ describe('Redirect', () => {
 });
 
 describe('Resource', () => {
+	it("should have correctly defined resource's endpoints", async () => {
+		// @ts-expect-error
+		const routes = app._routes;
+		expect(routes).to.include.keys(['get/resource/:id', 'post/resource']);
+		expect(routes['get/resource/:id'].method).to.be.equal('get');
+		expect(routes['get/resource/:id'].route).to.be.equal('/resource/:id');
+		expect(routes['post/resource'].method).to.be.equal('post');
+		expect(routes['post/resource'].route).to.be.equal('/resource');
+	});
 
 	it('calls get resource', async () => {
 		const r = await fetch('http://localhost:8080/0/resource/1');
@@ -274,9 +263,4 @@ describe('Resource', () => {
 		const r = await fetch('http://localhost:8080/0/resource', { method: 'POST' });
 		expect(r.status).to.be.equal(204);
 	});
-});
-
-describe('Server process stop', () => {
-
-	it('stops the server', (done) => app.stop(done));
 });

@@ -72,9 +72,7 @@ class E {
 	/**
 	 * Define specific option to the endpoint.
 	 */
-	public static option = <K extends keyof IOptions>(
-		option: K, value: IOptions[K],
-	) => E.options({ [option]: value })
+	public static option = <K extends keyof IOptions>(option: K, value: IOptions[K]) => E.options({ [option]: value });
 
 	/**
 	 * Sets the `auth` option of the endpoint.
@@ -88,7 +86,7 @@ class E {
 		params: RSDtoType | typeof BaseDto | typeof RequestDto,
 		optionalParams: Array<string> = [],
 		omit: Array<string> = [],
-	) => E.options({ params, optionalParams, omitParams: omit })
+	) => E.options({ params, optionalParams, omitParams: omit });
 
 	/**
 	 * Sets the `response` option to the endpoint using DTO classes.
@@ -96,7 +94,7 @@ class E {
 	public static response = (
 		response: RSDtoType | typeof BaseDto | typeof ResponseDto | Response.Base,
 		omit: Array<string> = [],
-	) => E.options({ response, omitResponse: omit })
+	) => E.options({ response, omitResponse: omit });
 
 	/**
 	 * Sets the `params` and `response` options to the endpoint using DTO classes.
@@ -106,7 +104,7 @@ class E {
 		optionalParams: Array<string> = [],
 		omitParams: Array<string> = [],
 		omitResponse: Array<string> = [],
-	) => E.options({ params: dto, response: dto, optionalParams, omitParams, omitResponse })
+	) => E.options({ params: dto, response: dto, optionalParams, omitParams, omitResponse });
 
 	/**
 	 * Sets the `errors` option to the endpoint.
@@ -137,9 +135,8 @@ class E {
 	/**
 	 * Sets the `excludedApiKey` option to the endpoint.
 	 */
-	public static excludedApiKeys = (excludedApiKeys: (
-		() => Promise<Array<string>>) | Array<string>,
-	) => E.options({ excludedApiKeys })
+	public static excludedApiKeys = (excludedApiKeys: (() => Promise<Array<string>>) | Array<string>) =>
+		E.options({ excludedApiKeys });
 
 	/**
 	 * Sets the `timeout` option to the endpoint.
@@ -169,7 +166,6 @@ class E {
 
 // tslint:disable-next-line: max-classes-per-file
 export default class Controller {
-
 	// #region Decorators
 
 	/**
@@ -234,9 +230,8 @@ export default class Controller {
 	 * Define specific option to the endpoint.
 	 * @deprecated
 	 */
-	public static option = <K extends keyof IOptions>(
-		option: K, value: IOptions[K],
-	) => Controller.options({ [option]: value })
+	public static option = <K extends keyof IOptions>(option: K, value: IOptions[K]) =>
+		Controller.options({ [option]: value });
 
 	/**
 	 * Sets the `auth` option of the endpoint.
@@ -252,7 +247,7 @@ export default class Controller {
 		params: RSDtoType | typeof BaseDto | typeof RequestDto,
 		optionalParams: Array<string> = [],
 		omit: Array<string> = [],
-	) => Controller.options({ params, optionalParams, omitParams: omit })
+	) => Controller.options({ params, optionalParams, omitParams: omit });
 
 	/**
 	 * Sets the `response` option to the endpoint using DTO classes.
@@ -261,7 +256,7 @@ export default class Controller {
 	public static response = (
 		response: RSDtoType | typeof BaseDto | typeof ResponseDto | Response.Base,
 		omit: Array<string> = [],
-	) => Controller.options({ response, omitResponse: omit })
+	) => Controller.options({ response, omitResponse: omit });
 
 	/**
 	 * Sets the `params` and `response` options to the endpoint using DTO classes.
@@ -272,7 +267,7 @@ export default class Controller {
 		optionalParams: Array<string> = [],
 		omitParams: Array<string> = [],
 		omitResponse: Array<string> = [],
-	) => Controller.options({ params: dto, response: dto, optionalParams, omitParams, omitResponse })
+	) => Controller.options({ params: dto, response: dto, optionalParams, omitParams, omitResponse });
 
 	/**
 	 * Sets the `errors` option to the endpoint.
@@ -309,9 +304,8 @@ export default class Controller {
 	 * Sets the `excludedApiKey` option to the endpoint.
 	 * @deprecated
 	 */
-	public static excludedApiKeys = (excludedApiKeys: (
-		() => Promise<Array<string>>) | Array<string>,
-	) => Controller.options({ excludedApiKeys })
+	public static excludedApiKeys = (excludedApiKeys: (() => Promise<Array<string>>) | Array<string>) =>
+		Controller.options({ excludedApiKeys });
 
 	/**
 	 * Sets the `timeout` option to the endpoint.
@@ -408,7 +402,7 @@ export default class Controller {
 		}
 	}
 
-	public async beforeExecution(req: IRequest, res: IResponse): Promise<void> { }
+	public async beforeExecution(req: IRequest, res: IResponse): Promise<void> {}
 
 	public getEndpoints(): Array<IEndpoint> {
 		return (this as unknown as IStore).__endpoints__ || [];
@@ -435,10 +429,7 @@ export default class Controller {
 		options = {
 			...controllerOptions,
 			...options,
-			errors: [
-				...(controllerOptions?.errors || []),
-				...(options?.errors || []),
-			],
+			errors: [...(controllerOptions?.errors || []), ...(options?.errors || [])],
 			props: {
 				...controllerOptions?.props,
 				...options?.props,
@@ -447,15 +438,9 @@ export default class Controller {
 		const { args, params, response, optionalParams, omitParams, omitResponse, ...restOptions } = options;
 		return {
 			...restOptions,
-			args: args
-				? args instanceof Array
-					? args
-					: args.toArray() as Array<Field>
-				: undefined,
+			args: args ? (args instanceof Array ? args : (args.toArray() as Array<Field>)) : undefined,
 			params: this._getParamsArray(params, optionalParams, omitParams),
-			response: response instanceof Response.Base
-				? response
-				: this._getResponseArray(response, omitResponse),
+			response: response instanceof Response.Base ? response : this._getResponseArray(response, omitResponse),
 		};
 	}
 
@@ -477,6 +462,9 @@ export default class Controller {
 		}
 		if (route.indexOf('/') !== 0) {
 			route = `/${route}`;
+		}
+		if (route.lastIndexOf('/') === route.length - 1) {
+			route = route.substring(0, route.length - 1);
 		}
 		return `${resource}${route}`;
 	}
@@ -510,5 +498,4 @@ export default class Controller {
 		}
 		return RSDto.toResponse(response, omit);
 	}
-
 }

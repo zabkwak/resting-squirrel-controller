@@ -3,4 +3,9 @@
 /.gitignore
 /__tests__
 /tsconfig.json
+/tslint.json
 /package-lock.json
+/.prettierrc
+/.mocharc.js
+/.vscode
+/docs
